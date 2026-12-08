@@ -28,6 +28,18 @@
 - скриншот консоли, curl должен отобразить тот же внешний ip-адрес;
 - ответы на вопросы.
 
+Ошибки:
+ - Некорректная версия терраформ
+
+    ``` Error: Unsupported Terraform Core version
+    │    on providers.tf line 7, in terraform:
+    │    7:   required_version = "~>1.12.0" 
+    ```
+
+ - После старта terraform apply - "Platform "standart-v4" not found"
+
+``` Error: Error while requesting API to create instance: x-request-id = c747b7f2-c488-43ad-bc13-b9910670f9ef x-server-trace-id = 364087100d977188:87370b6b5cc9aa56:bd4b9a4d9ef2ae75:1 x-client-trace-id = 54516063-f63a-480c-bf17-2e3b57216678 rpc error: code = FailedPrecondition desc = Platform "standart-v4" not found ```
+
 
 ### Задание 2
 

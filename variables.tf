@@ -30,9 +30,67 @@ variable "vpc_name" {
 
 
 ###ssh vars
-
+/* 
 variable "vms_ssh_root_key" {
   type        = string
   default     = "<your_ssh_ed25519_key>"
   description = "ssh-keygen -t ed25519"
 }
+ */
+### vm_web vars
+/*
+variable "vm_web_family" {
+  type        = string
+  default     = "ubuntu-2004-lts"
+  description = "OS image family"
+}
+
+variable "vm_web_name" {
+  type        = string
+  default     = "netology-develop-platform-web"
+  description = "VM name"
+}
+
+variable "vm_web_platform_id" {
+  type        = string
+  default     = "standard-v3"
+  description = "VM platform ID"
+}
+
+variable "vm_web_cores" {
+  type        = number
+  default     = 2
+  description = "VM CPU cores"
+}
+
+variable "vm_web_memory" {
+  type        = number
+  default     = 2
+  description = "VM RAM in GB"
+}
+
+variable "vm_web_core_fraction" {
+  type        = number
+  default     = 20
+  description = "VM vCPU core fraction"
+}
+
+variable "vm_web_preemptible" {
+  type        = bool
+  default     = true
+  description = "Is VM preemptible"
+}
+
+variable "vm_web_nat" {
+  type        = bool
+  default     = true
+  description = "Enable NAT for VM"
+}
+
+variable "vm_web_serial_port_enable" {
+  type        = number
+  default     = 1
+  description = "Enable serial port (1 or 0)"
+}
+
+*/
