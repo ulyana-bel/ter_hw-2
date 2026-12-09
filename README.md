@@ -3,7 +3,7 @@
 
 ### Задание 0
 
-1. Ознакомьтесь с [документацией к security-groups в Yandex Cloud](https://cloud.yandex.ru/docs/vpc/concepts/security-groups?from=int-console-help-center-or-nav). 
+1. Ознакомьтесь с [документацией к security-groups в Yandex Cloud](https://cloud.yandex.ru/docs/vpc/concepts/security-groups?from=int-console-help-center-or-nav).
 Этот функционал понадобится к следующей лекции.
 
 ------
@@ -28,24 +28,23 @@
 - скриншот консоли, curl должен отобразить тот же внешний ip-адрес;
 - ответы на вопросы.
 
+![task-1](img/task-1_1.png)
+![task-1](img/task-1_2.png)
+
 Ошибки:
- - Некорректная версия терраформ
+ - После старта terraform apply - "Platform "standart-v4" not found", должно быть слово "standard", однако не только в опечатке дело, эта платформа не поддержкивает указанную далее конфигурацию проц/память/доля. Изменила параметры чтобы устранить ошибку.
 
-    ``` Error: Unsupported Terraform Core version
-    │    on providers.tf line 7, in terraform:
-    │    7:   required_version = "~>1.12.0" 
-    ```
 
- - После старта terraform apply - "Platform "standart-v4" not found"
-
-``` Error: Error while requesting API to create instance: x-request-id = c747b7f2-c488-43ad-bc13-b9910670f9ef x-server-trace-id = 364087100d977188:87370b6b5cc9aa56:bd4b9a4d9ef2ae75:1 x-client-trace-id = 54516063-f63a-480c-bf17-2e3b57216678 rpc error: code = FailedPrecondition desc = Platform "standart-v4" not found ```
+Параметры ```preemptible = true``` и ```core_fraction=5``` полезны в банальном удешевлении найма серверов. Параметр ```preemptible = true``` полезен еще и склерозникам, сервер сам отключится если про него забыли.
 
 
 ### Задание 2
 
 1. Замените все хардкод-**значения** для ресурсов **yandex_compute_image** и **yandex_compute_instance** на **отдельные** переменные. К названиям переменных ВМ добавьте в начало префикс **vm_web_** .  Пример: **vm_web_name**.
-2. Объявите нужные переменные в файле variables.tf, обязательно указывайте тип переменной. Заполните их **default** прежними значениями из main.tf. 
-3. Проверьте terraform plan. Изменений быть не должно. 
+2. Объявите нужные переменные в файле variables.tf, обязательно указывайте тип переменной. Заполните их **default** прежними значениями из main.tf.
+3. Проверьте terraform plan. Изменений быть не должно.
+
+![task-2](img/task-2_1.png)
 
 
 ### Задание 3
@@ -55,13 +54,17 @@
 3. Примените изменения.
 
 
+![task-3](img/task-3_1.png)
+![task-3](img/task-3_2.png)
+ К сожалению по непонятной мне причине использовать указанную в задании зону не получилось. Изменила на ru-central1-d
+
 ### Задание 4
 
 1. Объявите в файле outputs.tf **один** output , содержащий: instance_name, external_ip, fqdn для каждой из ВМ в удобном лично для вас формате.(без хардкода!!!)
 2. Примените изменения.
 
 В качестве решения приложите вывод значений ip-адресов команды ```terraform output```.
-
+![task-4](img/task-4_1.png)
 
 ### Задание 5
 
@@ -69,10 +72,12 @@
 2. Замените переменные внутри ресурса ВМ на созданные вами local-переменные.
 3. Примените изменения.
 
+[locals.tf](locals.tf)
+![task-5](img/task-5_1.png)
 
 ### Задание 6
 
-1. Вместо использования трёх переменных  ".._cores",".._memory",".._core_fraction" в блоке  resources {...}, объедините их в единую map-переменную **vms_resources** и  внутри неё конфиги обеих ВМ в виде вложенного map(object).  
+1. Вместо использования трёх переменных  ".._cores",".._memory",".._core_fraction" в блоке  resources {...}, объедините их в единую map-переменную **vms_resources** и  внутри неё конфиги обеих ВМ в виде вложенного map(object).
    ```
    пример из terraform.tfvars:
    vms_resources = {
@@ -101,23 +106,68 @@
      serial-port-enable = 1
      ssh-keys           = "ubuntu:ssh-ed25519 AAAAC..."
    }
-   ```  
-  
+   ```
+
 5. Найдите и закоментируйте все, более не используемые переменные проекта.
 6. Проверьте terraform plan. Изменений быть не должно.
+
+[*Переменные:*](vms_platform.tf)
+```
+variable "vms_resources" {
+  type = map(object({
+    cores         = number
+    memory        = number
+    core_fraction = number
+    hdd_size      = number
+    hdd_type      = string
+  }))
+  default = {
+    web = {
+      cores         = 2
+      memory        = 2
+      core_fraction = 20
+      hdd_size      = 5
+      hdd_type      = "network-hdd"
+    }
+    db = {
+      cores         = 2
+      memory        = 2
+      core_fraction = 20
+      hdd_size      = 5
+      hdd_type      = "network-hdd"
+    }
+  }
+  description = "Compute resources for web and db VMs"
+}
+
+variable "metadata" {
+  type = map(object({
+    serial-port-enable = number
+    ssh-keys           = string
+  }))
+  default = {
+    common = {
+      serial-port-enable = 1
+      ssh-keys           = "ubuntu:ssh-ed25519 ... оригинал не тут а в personal.auto.tfvars"
+    }
+  }
+  description = "Common metadata for all VMs"
+}
+```
+![task-6](img/task-6_1.png)
 
 ------
 
 ## Дополнительное задание (со звёздочкой*)
 
-**Настоятельно рекомендуем выполнять все задания со звёздочкой.**   
-Они помогут глубже разобраться в материале. Задания со звёздочкой дополнительные, не обязательные к выполнению и никак не повлияют на получение вами зачёта по этому домашнему заданию. 
+**Настоятельно рекомендуем выполнять все задания со звёздочкой.**
+Они помогут глубже разобраться в материале. Задания со звёздочкой дополнительные, не обязательные к выполнению и никак не повлияют на получение вами зачёта по этому домашнему заданию.
 
 
 ------
 ### Задание 7*
 
-Изучите содержимое файла console.tf. Откройте terraform console, выполните следующие задания: 
+Изучите содержимое файла console.tf. Откройте terraform console, выполните следующие задания:
 
 1. Напишите, какой командой можно отобразить **второй** элемент списка test_list.
 2. Найдите длину списка test_list с помощью функции length(<имя переменной>).
@@ -167,4 +217,3 @@ test = [
 В качестве результата прикрепите ссылку на MD файл с описанием выполненой работы в вашем репозитории. Так же в репозитории должен присутсвовать ваш финальный код проекта.
 
 **Важно. Удалите все созданные ресурсы**.
-
