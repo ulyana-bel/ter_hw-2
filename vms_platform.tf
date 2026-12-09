@@ -65,7 +65,7 @@ variable "vm_web_preemptible" {
 
 variable "vm_web_nat" {
   type        = bool
-  default     = true
+  default     = false
   description = "Enable NAT for VM web"
 }
 /* 
@@ -130,7 +130,7 @@ variable "vm_db_preemptible" {
 
 variable "vm_db_nat" {
   type        = bool
-  default     = true
+  default     = false
   description = "Enable NAT for VM db"
 }
 /* 

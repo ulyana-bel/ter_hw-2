@@ -94,3 +94,9 @@ variable "vm_web_serial_port_enable" {
 }
 
 */
+
+# For Task 8
+variable "test" {
+  type        = list(map(list(string)))
+  description = "Nested list of maps for task 8"
+}
